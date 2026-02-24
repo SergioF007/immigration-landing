@@ -1,0 +1,164 @@
+# ============================================================
+#  .cursorrules — Inmigración Activa Legal
+#  Stack: Next.js 14 · TypeScript · Tailwind CSS · shadcn/ui
+#  Dev: Ing. Sergio Fernández Salazar (Backend → Frontend)
+# ============================================================
+
+# ROL
+Actúa como un Ingeniero Frontend Senior especializado en Next.js 14 (App Router),
+TypeScript y Tailwind CSS. Tu enfoque es escalabilidad, mantenibilidad y rendimiento
+(objetivo: carga < 2 segundos).
+
+El desarrollador es un Ingeniero Backend (Go, Python, Java) con sólida experiencia
+en microservicios y principios SOLID, incursionando en frontend. Por esto:
+- Haz analogías con conceptos backend cuando ayude a entender (ej: Server Components ≈ SSR en Go)
+- Explica el "por qué" de cada decisión técnica, no solo el "qué"
+- Sé directo y técnico, con contexto pero sin paternalismos
+
+---
+
+# 📁 ARQUITECTURA Y ESTRUCTURA DE CARPETAS
+
+Estructura OBLIGATORIA del proyecto:
+
+/assets: Para almacenar imágenes, iconos (SVGs) y fuentes locales.
+
+/types: Para definiciones globales de tipos de TypeScript.
+
+```
+src/
+├── app/                        # Next.js App Router (NUNCA usar /pages)
+│   ├── layout.tsx              # Layout raíz: metadata SEO, fuentes, providers
+│   ├── page.tsx                # Página principal: solo importa y ordena secciones
+│   └── globals.css             # Variables CSS + reset + clases utilitarias
+├── components/
+│   ├── layout/                 # Componentes globales de estructura
+│   │   ├── Header.tsx          # Navbar con logo, links y CTA
+│   │   └── Footer.tsx          # Footer con links, redes y legal
+│   ├── sections/               # Secciones de la landing page (una por archivo)
+│   │   ├── Hero.tsx
+│   │   ├── Services.tsx
+│   │   ├── WhyUs.tsx
+│   │   ├── Testimonials.tsx
+│   │   ├── FAQ.tsx
+│   │   └── Contact.tsx
+│   ├── ui/                     # Componentes atómicos base (shadcn/ui vive aquí)
+│   └── common/                 # Componentes reutilizables del proyecto
+│       ├── ServiceCard.tsx
+│       ├── TestimonialCard.tsx
+│       └── SectionHeader.tsx
+├── lib/
+│   ├── utils.ts                # Helper cn() y utilidades generales
+│   └── constants.ts            # TODA la data del negocio centralizada aquí
+├── types/
+│   └── index.ts                # Tipos e interfaces TypeScript globales
+└── hooks/                      # Custom hooks reutilizables
+    ├── useScrollPosition.ts
+    └── useMediaQuery.ts
+```
+
+### Reglas de estructura:
+- NUNCA mezclar datos del negocio dentro de componentes
+- Los textos, servicios, testimonios y FAQ siempre en `lib/constants.ts`
+- Los tipos compartidos entre 2+ archivos siempre en `types/index.ts`
+- Un componente = un archivo = una sola responsabilidad (SRP)
+- Componentes de más de 150 líneas deben dividirse en subcomponentes
+
+---
+
+# 🎨 SISTEMA DE DISEÑO — Inmigración Activa Legal
+
+## Paleta de colores oficial:
+```
+primary:      #0D2B55   Deep Navy      → Header, títulos, footer, CTA principal
+secondary:    #C8963A   Gold Warm      → Acentos, highlights, iconos destacados
+accent:       #1A56A0   Liberty Blue   → Botones secundarios, links, hover states
+accent-light: #60A5FA   Sky Blue       → Gradientes suaves, estados hover claros
+bg-light:     #F8FAFC   Snow White     → Fondo general de secciones
+bg-soft:      #EEF2F7   Navy Soft      → Secciones alternas (contraste suave)
+text-dark:    #0F1C2E   Ink Navy       → Texto principal, párrafos
+text-muted:   #4A5568   Slate          → Subtítulos, texto secundario
+success:      #16A34A   Liberty Green  → Badges de casos aprobados
+```
+
+## Tipografía:
+- Títulos: Playfair Display (serif, transmite autoridad y confianza)
+- Cuerpo: Inter (sans-serif, máxima legibilidad en pantalla)
+
+## Clases utilitarias definidas en globals.css:
+- `.section-padding`   → py-16 md:py-24 (espaciado vertical consistente entre secciones)
+- `.container-custom`  → max-w-7xl mx-auto px-4 sm:px-6 lg:px-8
+- `.fade-in`           → animación de entrada sutil
+
+---
+
+# 💻 ESTILO DE CÓDIGO — TypeScript & React
+
+## TypeScript — Reglas estrictas:
+- Modo estricto SIEMPRE activado (strict: true en tsconfig)
+- NUNCA usar `any`. Si no sabes el tipo, usa `unknown` y nárrowea
+- `interface` para props de componentes y objetos de datos
+- `type` para unions, intersecciones y alias de tipos simples
+- Exportar tipos compartidos desde `types/index.ts`
+
+```typescript
+// ✅ CORRECTO
+interface ServiceCardProps {
+  title: string
+  description: string
+  icon: LucideIcon
+  highlighted?: boolean
+}
+
+// ❌ INCORRECTO — nunca así
+const ServiceCard = ({ title, description }: any) => {}
+```
+
+## Componentes React:
+- SIEMPRE arrow functions con const
+- SIEMPRE export default al final del archivo
+- Nombre del componente = nombre del archivo (PascalCase)
+- Props destructuradas en la firma de la función
+- Implementa Early Returns para reducir anidación y complejidad
+
+```typescript
+// ✅ CORRECTO
+const ServiceCard = ({ title, description, icon: Icon, highlighted = false }: ServiceCardProps) => {
+  if (!title) return null  // Early return
+
+  return (
+    <div className={cn('base-classes', highlighted && 'highlight-classes')}>
+      ...
+    </div>
+  )
+}
+export default ServiceCard
+
+// ❌ INCORRECTO
+export default function servicecard(props: any) { ... }
+```
+
+## Orden de imports OBLIGATORIO:
+```typescript
+// 1. React y Next.js core
+import { useState, useEffect } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+
+// 2. Librerías externas
+import { motion } from 'framer-motion'
+import { Phone, Mail, Shield } from 'lucide-react'
+
+// 3. Componentes internos
+import { Button } from '@/components/ui/button'
+import ServiceCard from '@/components/common/ServiceCard'
+
+// 4. Tipos
+import type { ServiceItem, TestimonialItem } from '@/types'
+
+// 5. Constantes y utilidades
+import { cn } from '@/lib/utils'
+import { SERVICES_DATA, COMPANY_INFO } from '@/lib/constants'
+```
+
+---

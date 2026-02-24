@@ -1,0 +1,159 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Variables CSS para paleta de colores de Inmigración Activa Legal */
+@layer base {
+  :root {
+    /* Colores primarios - Deep Navy */
+    --primary-50: #f0f4ff;
+    --primary-100: #e0e7ff;
+    --primary-200: #c7d2fe;
+    --primary-300: #a5b4fc;
+    --primary-400: #818cf8;
+    --primary-500: #0D2B55;  /* Deep Navy principal */
+    --primary-600: #0a2346;
+    --primary-700: #081c38;
+    --primary-800: #06152a;
+    --primary-900: #040e1d;
+
+    /* Colores secundarios - Gold Warm */
+    --secondary-50: #fefce8;
+    --secondary-100: #fef9c3;
+    --secondary-200: #fef08a;
+    --secondary-300: #fde047;
+    --secondary-400: #facc15;
+    --secondary-500: #C8963A; /* Gold Warm */
+    --secondary-600: #b88534;
+    --secondary-700: #9f742c;
+    --secondary-800: #856125;
+    --secondary-900: #6e4f1f;
+
+    /* Colores de acento - Liberty Blue */
+    --accent-50: #eff6ff;
+    --accent-100: #dbeafe;
+    --accent-200: #bfdbfe;
+    --accent-300: #93c5fd;
+    --accent-400: #60a5fa;
+    --accent-500: #1A56A0;   /* Liberty Blue */
+    --accent-600: #164a8a;
+    --accent-700: #123e73;
+    --accent-800: #0f335d;
+    --accent-900: #0c294a;
+
+    /* Colores únicos para fondos y texto */
+    --bg-light: #F8FAFC;     /* Snow White */
+    --bg-soft: #EEF2F7;      /* Navy Soft */
+    --text-dark: #0F1C2E;    /* Ink Navy */
+    --text-muted: #4A5568;   /* Slate */
+
+    /* Color de éxito */
+    --success: #16A34A;      /* Liberty Green */
+
+    /* Fondo y texto base */
+    --background: #ffffff;
+    --foreground: #0F1C2E;
+  }
+
+  /* Modo oscuro (opcional para futura implementación) */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: #0a0a0a;
+      --foreground: #ededed;
+    }
+  }
+}
+
+/* Tipografía base optimizada para legibilidad */
+@layer base {
+  html {
+    font-family: Inter, sans-serif;
+  }
+
+  body {
+    color: var(--foreground);
+    background: var(--background);
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: 2rem;
+    font-weight: 600;
+  }
+
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+}
+
+/* Reset básico profesional para consistencia */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  * {
+    margin: 0;
+  }
+
+  body {
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img, picture, video, canvas, svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  input, button, textarea, select {
+    font: inherit;
+  }
+
+  p, h1, h2, h3, h4, h5, h6 {
+    overflow-wrap: break-word;
+  }
+}
+
+/* Clases utilitarias personalizadas */
+@layer utilities {
+  /* Padding consistente entre secciones */
+  .section-padding {
+    @apply py-16 md:py-24;
+  }
+
+  /* Contenedor centrado con ancho máximo */
+  .container-custom {
+    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Animación de fade-in sutil */
+  .fade-in {
+    animation: fadeIn 0.6s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
