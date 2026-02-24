@@ -160,3 +160,13 @@ export const COMPANY_INFO: CompanyInfo = {
   successRate: 97,
   yearsExperience: 6
 }
+
+// ========== NAVEGACIÓN ==========
+export const NAV_LINKS = [
+  { label: 'Inicio',             href: '#inicio'      },
+  { label: 'Servicios',          href: '#servicios'   },
+  { label: 'Por qué Nosotros',   href: '#nosotros'    },
+  { label: 'Testimonios',        href: '#testimonios' },
+  { label: 'Preguntas',          href: '#faq'         },
+  { label: 'Contacto',           href: '#contacto'    },
+]

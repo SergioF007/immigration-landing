@@ -45,3 +45,8 @@ export interface CompanyInfo {
   successRate: number
   yearsExperience: number
 }
+
+export interface NavLinkItem {
+  label: string
+  href: string
+}
