@@ -65,96 +65,93 @@ const Header = () => {
     <header
       className={cn(
         'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-        // Fondo base y cambios al hacer scroll
         isScrolled
-          ? 'bg-primary-600/95 backdrop-blur-md shadow-lg border-b border-primary-700'
-          : 'bg-primary-500',
-        // Ajuste de padding según scroll
+          ? 'bg-[#1A4480]/97 backdrop-blur-md shadow-xl border-b border-white/10'
+          : 'bg-[#1A4480]',
         isScrolled ? 'py-2' : 'py-4'
       )}
     >
       <div className="container-custom">
-        <div className="flex items-center justify-between">
-          {/* Logo - Izquierda */}
-          <Link href="/" className="flex items-center">
-            <div className="bg-white rounded-xl px-3 py-2 transition-transform hover:scale-105">
+        <div className="flex items-center justify-between gap-6">
+
+          {/* Logo pegado al borde izquierdo del container */}
+          <Link href="/" className="flex-shrink-0">
+            <div className="transition-transform hover:scale-105">
               <Image
                 src="/logo.png"
                 alt="Inmigración Activa Legal"
-                width={140}
-                height={50}
-                className="object-contain"
+                width={250}
+                height={100}
+                className="object-contain drop-shadow-lg"
                 priority={true}
               />
             </div>
           </Link>
 
-          {/* Navegación Desktop - Centro */}
+          {/* Nav centrado con flex-1 */}
           <nav
-            className="hidden lg:flex items-center space-x-8"
+            className="hidden lg:flex flex-1 items-center justify-center gap-7"
             aria-label="Navegación principal"
           >
             {NAV_LINKS.map((link: NavLinkItem) => (
               <button
                 key={link.href}
                 onClick={() => handleNavClick(link.href)}
-                className="text-white hover:text-secondary-400 transition-colors duration-300 font-medium"
+                className="text-white/90 hover:text-[#C8963A] transition-colors duration-300 text-[18px] font-bold tracking-wide whitespace-nowrap"
               >
                 {link.label}
               </button>
             ))}
           </nav>
 
-          {/* Botón CTA Desktop - Derecha */}
-          <div className="hidden lg:block">
+          {/* Columna 3: CTA + hamburguesa pegados a la derecha */}
+          <div className="flex items-center justify-end gap-3">
             <button
               onClick={() => handleNavClick('#contacto')}
-              className="bg-secondary-500 hover:bg-secondary-600 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 flex items-center gap-2 hover:scale-105"
+              className="hidden lg:flex bg-[#C8963A] hover:bg-[#b88534] text-white px-7 py-3 rounded-lg text-[15px] font-bold tracking-wide transition-all duration-300 items-center gap-2 hover:scale-105 shadow-lg"
             >
-              <Phone size={18} />
-              Consulta Gratuita
+              <Phone size={17} />
+              Contáctanos
+            </button>
+
+            {/* Hamburguesa Mobile/Tablet */}
+            <button
+              className="lg:hidden text-white p-2"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+              aria-expanded={isMenuOpen}
+            >
+              {isMenuOpen ? <X size={30} /> : <Menu size={30} />}
             </button>
           </div>
-
-          {/* Botón Hamburguesa Mobile/Tablet - Derecha */}
-          <button
-            className="lg:hidden text-white p-2"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-            aria-expanded={isMenuOpen}
-          >
-            {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
         </div>
 
         {/* Menú Móvil Desplegable */}
         {isMenuOpen && (
-          <div className="lg:hidden mt-4 pb-4">
+          <div className="lg:hidden mt-3 pb-3">
             <nav
-              className="bg-primary-600 rounded-lg overflow-hidden shadow-xl"
+              className="bg-[#0a2346] rounded-xl overflow-hidden shadow-2xl border border-white/10"
               aria-label="Navegación principal móvil"
             >
-              {/* Links de navegación móvil */}
-              <div className="divide-y divide-primary-700">
-                {NAV_LINKS.map((link: NavLinkItem, index: number) => (
+              <div className="divide-y divide-white/10">
+                {NAV_LINKS.map((link: NavLinkItem) => (
                   <button
                     key={link.href}
                     onClick={() => handleNavClick(link.href)}
-                    className="w-full text-left text-white hover:bg-primary-700 px-6 py-4 transition-colors duration-200 font-medium"
+                    className="w-full text-left text-white hover:bg-white/10 px-6 py-4 transition-colors duration-200 text-base font-bold tracking-wide"
                   >
                     {link.label}
                   </button>
                 ))}
               </div>
 
-              {/* Botón CTA móvil - Full width al final */}
-              <div className="p-6 pt-4">
+              <div className="p-5">
                 <button
                   onClick={() => handleNavClick('#contacto')}
-                  className="w-full bg-secondary-500 hover:bg-secondary-600 text-white px-6 py-4 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2"
+                  className="w-full bg-[#C8963A] hover:bg-[#b88534] text-white px-6 py-4 rounded-lg font-bold tracking-wide transition-all duration-300 flex items-center justify-center gap-2 text-base"
                 >
                   <Phone size={18} />
-                  Consulta Gratuita
+                  Contáctanos
                 </button>
               </div>
             </nav>
