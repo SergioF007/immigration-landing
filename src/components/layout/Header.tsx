@@ -8,9 +8,6 @@ import Link from 'next/link'
 // 2. Librerías externas
 import { Menu, X, Phone } from 'lucide-react'
 
-// 3. Componentes internos
-// (ninguno por ahora)
-
 // 4. Tipos
 import type { NavLinkItem } from '@/types'
 
@@ -19,42 +16,32 @@ import { cn } from '@/lib/utils'
 import { NAV_LINKS } from '@/lib/constants'
 
 const Header = () => {
-  // Estados para controlar el menú móvil y el scroll
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
 
-  // Efecto para detectar scroll y cambiar apariencia del header
+  // Umbral de 80px: cubre la altura del Hero visible antes del primer contenido.
+  // Por debajo de ese umbral el header es transparente para que el Hero respire;
+  // por encima se vuelve blanco para anclar visualmente la navegación.
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
+      setIsScrolled(window.scrollY > 80)
     }
 
-    window.addEventListener('scroll', handleScroll)
-
-    // Cleanup: remover el listener cuando el componente se desmonte
-    // (similar al defer en Go - asegura que no queden listeners huérfanos)
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Efecto para cerrar menú móvil cuando se redimensiona a desktop
-  // (evita que el menú quede abierto en pantallas grandes)
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setIsMenuOpen(false)
-      }
+      if (window.innerWidth >= 1024) setIsMenuOpen(false)
     }
 
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  // Función para manejar clicks en navegación
-  // Encapsula la lógica de cerrar menú + smooth scroll
   const handleNavClick = (href: string) => {
-    setIsMenuOpen(false) // Cerrar menú móvil
-
-    // Smooth scroll al elemento con el id especificado
+    setIsMenuOpen(false)
     const element = document.querySelector(href)
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' })
@@ -65,16 +52,14 @@ const Header = () => {
     <header
       className={cn(
         'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-        isScrolled
-          ? 'bg-[#1A4480]/97 backdrop-blur-md shadow-xl border-b border-white/10'
-          : 'bg-[#1A4480]',
-        isScrolled ? 'py-2' : 'py-4'
+        'bg-white border-b border-[#EEF2F7]',
+        isScrolled ? 'shadow-[0_4px_20px_rgba(13,43,85,0.08)] py-2' : 'py-4'
       )}
     >
       <div className="container-custom">
-        <div className="flex items-center justify-between gap-6">
+        <div className="flex items-center gap-8">
 
-          {/* Logo pegado al borde izquierdo del container */}
+          {/* Logo */}
           <Link href="/" className="flex-shrink-0">
             <div className="transition-transform hover:scale-105">
               <Image
@@ -82,30 +67,36 @@ const Header = () => {
                 alt="Inmigración Activa Legal"
                 width={250}
                 height={100}
-                className="object-contain drop-shadow-lg"
+                className="object-contain drop-shadow-sm"
                 priority={true}
               />
             </div>
           </Link>
 
-          {/* Nav centrado con flex-1 */}
+          {/* Nav desktop — pegado al logo, sin flex-1 */}
           <nav
-            className="hidden lg:flex flex-1 items-center justify-center gap-7"
+            className="hidden lg:flex items-center gap-6"
             aria-label="Navegación principal"
           >
             {NAV_LINKS.map((link: NavLinkItem) => (
               <button
                 key={link.href}
                 onClick={() => handleNavClick(link.href)}
-                className="text-white/90 hover:text-[#C8963A] transition-colors duration-300 text-[18px] font-bold tracking-wide whitespace-nowrap"
+                className={cn(
+                  'relative text-lg font-semibold tracking-wide whitespace-nowrap transition-colors duration-300',
+                  'text-[#0D2B55] hover:text-[#C8963A]',
+                  "after:content-[''] after:absolute after:bottom-0 after:left-0",
+                  'after:w-0 after:h-0.5 after:bg-[#C8963A]',
+                  'hover:after:w-full after:transition-all after:duration-300',
+                )}
               >
                 {link.label}
               </button>
             ))}
           </nav>
 
-          {/* Columna 3: CTA + hamburguesa pegados a la derecha */}
-          <div className="flex items-center justify-end gap-3">
+          {/* CTA + hamburguesa — ml-auto lo empuja al extremo derecho */}
+          <div className="ml-auto flex items-center gap-3">
             <button
               onClick={() => handleNavClick('#contacto')}
               className="hidden lg:flex bg-[#C8963A] hover:bg-[#b88534] text-white px-7 py-3 rounded-lg text-[15px] font-bold tracking-wide transition-all duration-300 items-center gap-2 hover:scale-105 shadow-lg"
@@ -114,9 +105,9 @@ const Header = () => {
               Contáctanos
             </button>
 
-            {/* Hamburguesa Mobile/Tablet */}
+            {/* Hamburguesa — color según estado del scroll */}
             <button
-              className="lg:hidden text-white p-2"
+              className="lg:hidden p-2 text-[#0D2B55]"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={isMenuOpen}
@@ -126,11 +117,11 @@ const Header = () => {
           </div>
         </div>
 
-        {/* Menú Móvil Desplegable */}
+        {/* Menú Móvil — navy sólido con acento dorado en el borde superior */}
         {isMenuOpen && (
           <div className="lg:hidden mt-3 pb-3">
             <nav
-              className="bg-[#0a2346] rounded-xl overflow-hidden shadow-2xl border border-white/10"
+              className="bg-[#0D2B55] rounded-xl overflow-hidden shadow-2xl border-t-[3px] border-[#C8963A]"
               aria-label="Navegación principal móvil"
             >
               <div className="divide-y divide-white/10">
@@ -138,7 +129,7 @@ const Header = () => {
                   <button
                     key={link.href}
                     onClick={() => handleNavClick(link.href)}
-                    className="w-full text-left text-white hover:bg-white/10 px-6 py-4 transition-colors duration-200 text-base font-bold tracking-wide"
+                    className="w-full text-left text-white hover:bg-white/10 px-6 py-4 transition-colors duration-200 text-base font-medium tracking-wide"
                   >
                     {link.label}
                   </button>
