@@ -15,6 +15,7 @@ export interface Testimonial {
   text: string
   rating: number
   caseType: string
+  videoUrl?: string  // URL de YouTube opcional — ej: "https://youtu.be/VIDEO_ID"
 }
 
 export interface FAQ {
