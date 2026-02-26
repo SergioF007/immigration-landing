@@ -42,9 +42,16 @@ const Header = () => {
 
   const handleNavClick = (href: string) => {
     setIsMenuOpen(false)
-    const element = document.querySelector(href)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
+
+    if (href.startsWith('#')) {
+      const element = document.getElementById(href.substring(1))
+      if (element) {
+        const headerHeight = 80
+        const offsetPosition =
+          element.getBoundingClientRect().top + window.pageYOffset - headerHeight
+
+        window.scrollTo({ top: offsetPosition, behavior: 'smooth' })
+      }
     }
   }
 
@@ -53,7 +60,7 @@ const Header = () => {
       className={cn(
         'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
         'bg-white border-b border-[#EEF2F7]',
-        isScrolled ? 'shadow-[0_4px_20px_rgba(13,43,85,0.08)] py-2' : 'py-4'
+        isScrolled ? 'shadow-[0_4px_20px_rgba(13,43,85,0.08)] py-1.5' : 'py-3'
       )}
     >
       <div className="container-custom">
@@ -65,7 +72,7 @@ const Header = () => {
               <Image
                 src="/logo.png"
                 alt="Inmigración Activa Legal"
-                width={250}
+                width={210}
                 height={100}
                 className="object-contain drop-shadow-sm"
                 priority={true}

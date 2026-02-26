@@ -1,270 +1,238 @@
-'use client'
+// Server Component — sin 'use client': no hay hooks ni eventos del navegador.
+// Las animaciones son CSS puro (keyframes en globals.css) con animationFillMode:'both'
+// para que los elementos empiecen en opacity:0 antes de que el navegador pinte.
 
 // 1. React y Next.js core
 import Link from 'next/link'
 
 // 2. Librerías externas
-import { motion } from 'framer-motion'
-import { Phone, CheckCircle, Shield, Clock } from 'lucide-react'
+import { Sparkles, CheckCircle2, ArrowRight, MessageCircle } from 'lucide-react'
 
 // 5. Constantes y utilidades
-import { COMPANY_INFO } from '@/lib/constants'
+import { CONTACT_INFO } from '@/lib/constants'
 
-// ─── Variantes de animación reutilizables ───────────────────────────────────
-// Son objetos de configuración que Framer Motion consume declarativamente.
-// Equivalen a definir constantes de configuración antes de usarlas en la lógica.
-const fadeInLeft = {
-  hidden: { opacity: 0, x: -40 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.8, ease: 'easeOut' } },
-}
-
-const fadeInRight = {
-  hidden: { opacity: 0, x: 40 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.8, delay: 0.2, ease: 'easeOut' } },
-}
-
-const fadeInDown = {
-  hidden: { opacity: 0, y: -20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
-}
-
-// Contenedor que aplica stagger (delay escalonado) a sus hijos directos
-const staggerContainer = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.1, delayChildren: 0.4 } },
-}
-
-const statItem = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-}
-
-// ─── Datos de stats extraídos de COMPANY_INFO ───────────────────────────────
-const STATS = [
-  { value: '1,200+',                                          label: 'Casos Resueltos'     },
-  { value: `${COMPANY_INFO.successRate}%`,                    label: 'Tasa de Éxito'       },
-  { value: `${COMPANY_INFO.yearsExperience}+`,                label: 'Años de Experiencia' },
+// ─── Datos locales del Hero ──────────────────────────────────────────────────
+const TRUST_ITEMS = [
+  'Consulta 100% gratuita',
+  'Respuesta en 24 horas',
+  'Atención en español',
 ]
 
-// ─── Items de la tarjeta flotante ───────────────────────────────────────────
-const CARD_ITEMS = [
-  'Evaluación de tu caso sin costo',
-  'Respuesta en menos de 24 horas',
-  'Abogados especializados en inmigración',
-  'Atención 100% en español',
+// Avatares apilados — iniciales de los testimonios reales del proyecto
+const AVATARS = [
+  { initial: 'M', bg: 'bg-[#0D2B55]' },
+  { initial: 'C', bg: 'bg-[#C8963A]' },
+  { initial: 'A', bg: 'bg-[#1A56A0]' },
+  { initial: 'J', bg: 'bg-[#0D2B55]' },
+  { initial: 'L', bg: 'bg-[#C8963A]' },
 ]
 
-// ─── Componente Hero ────────────────────────────────────────────────────────
+// ─── Componente Hero ─────────────────────────────────────────────────────────
 const Hero = () => {
+  // Limpia el número a solo dígitos para el formato wa.me (ej: +1 (555)... → 15559876543)
+  const whatsappHref = `https://wa.me/${CONTACT_INFO.whatsapp.replace(/\D/g, '')}`
+
   return (
     <section
       id="inicio"
-      className="relative min-h-[85vh] lg:min-h-screen flex items-center overflow-hidden"
+      className="relative min-h-[90vh] overflow-hidden bg-[#F8FAFC]"
     >
-      {/* Fondo: gradiente diagonal */}
+      {/* ── Blur spots decorativos ─────────────────────────────────────────── */}
+      {/*
+        Fondo blanco + manchas de color con blur extremo = sensación "apple/stripe".
+        La opacidad al 5% aporta identidad cromática sin competir con el contenido.
+        Es el equivalente frontend a un middleware que aplica color sin bloquear el flujo.
+      */}
       <div
-        className="absolute inset-0"
-        style={{ background: 'linear-gradient(135deg, #0D2B55 0%, #1A56A0 100%)' }}
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-24 h-[600px] w-[600px] rounded-full bg-[#0D2B55]/5 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 -left-24 h-[400px] w-[400px] rounded-full bg-[#C8963A]/5 blur-3xl"
       />
 
-      {/* Patrón SVG de puntos con opacidad sutil para textura profesional */}
-      <div className="absolute inset-0 opacity-[0.05]">
-        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1.5" fill="white" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#dots)" />
-        </svg>
-      </div>
+      {/* ── Contenido ─────────────────────────────────────────────────────── */}
+      <div className="container-custom relative z-10 pt-28 pb-12 md:pt-32 lg:pt-36 lg:pb-16">
+        <div className="grid items-center gap-16 lg:grid-cols-[1fr_1.3fr] lg:gap-28">
 
-      {/* Contenido sobre el fondo */}
-      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-12 py-24 lg:py-32">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center max-w-7xl mx-auto">
+          {/* ── Columna izquierda: copy ──────────────────────────────────── */}
+          {/* order-2: en mobile aparece DEBAJO del video (order-1) */}
+          <div className="order-2 flex flex-col gap-7 lg:order-1">
 
-          {/* ── Columna izquierda: contenido ── */}
-          <motion.div
-            variants={fadeInLeft}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="flex flex-col gap-7"
-          >
-            {/* Badge superior */}
-            <motion.div
-              variants={fadeInDown}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              className="inline-flex items-center self-start"
+            {/* Badge de credibilidad */}
+            <div
+              className="inline-flex items-center gap-2 self-start rounded-full border border-[#C8963A]/30 bg-[#C8963A]/10 px-4 py-2"
+              style={{ animation: 'heroFadeUp 0.6s ease-out 0.1s both' }}
             >
-              <span
-                className="text-sm font-semibold px-4 py-1.5 rounded-full"
-                style={{ backgroundColor: 'rgba(200,150,58,0.2)', color: '#C8963A' }}
-              >
-                ✦ Más de 1,200 casos resueltos
+              <Sparkles size={15} style={{ color: '#C8963A' }} />
+              <span className="text-sm font-semibold" style={{ color: '#C8963A' }}>
+                Especialistas certificados en inmigración USA
               </span>
-            </motion.div>
+            </div>
 
-            {/* H1 — único en toda la página */}
-            <h1 className="font-serif leading-tight">
-              <span className="block text-white text-4xl md:text-5xl lg:text-6xl">
-                Tu Futuro en
+            {/* H1 — Inter black, sin Playfair, para modernismo y legibilidad */}
+            <h1
+              className="flex flex-col gap-1 font-sans"
+              style={{ animation: 'heroFadeUp 0.5s ease-out 0.2s both' }}
+            >
+              <span className="text-3xl font-black leading-tight text-[#0F1C2E] lg:text-5xl xl:text-6xl">
+                Obtén tu estatus
               </span>
-              <span
-                className="block text-4xl md:text-5xl lg:text-6xl"
-                style={{ color: '#C8963A' }}
-              >
-                Estados Unidos
+              <span className="text-3xl font-black leading-tight text-[#0F1C2E] lg:text-5xl xl:text-6xl">
+                migratorio
               </span>
-              <span className="block text-white text-4xl md:text-5xl lg:text-6xl">
-                Comienza Aquí
+              {/* Highlight en caja navy — ancla visual del headline */}
+              <span className="text-3xl font-black leading-tight lg:text-5xl xl:text-6xl">
+                <span className="inline-block rounded-lg bg-[#0D2B55] px-4 py-1 text-white">
+                  sin complicaciones.
+                </span>
               </span>
             </h1>
 
             {/* Subtítulo */}
-            <p className="text-white/80 text-lg md:text-xl max-w-lg leading-relaxed">
-              {COMPANY_INFO.tagline}
+            <p
+              className="max-w-lg text-lg font-normal leading-relaxed text-[#4A5568]"
+              style={{ animation: 'heroFadeUp 0.5s ease-out 0.3s both' }}
+            >
+              Abogados con más de 10 años de experiencia ayudando
+              a familias latinas a construir su vida en Estados Unidos.
             </p>
 
-            {/* Stats con stagger */}
-            <motion.div
-              variants={staggerContainer}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              className="grid grid-cols-3 gap-4"
+            {/* Trust indicators — 3 checks en fila */}
+            <div
+              className="flex flex-col gap-2 sm:flex-row sm:gap-6"
+              style={{ animation: 'heroFadeUp 0.5s ease-out 0.4s both' }}
             >
-              {STATS.map((stat) => (
-                <motion.div
-                  key={stat.label}
-                  variants={statItem}
-                  role="img"
-                  aria-label={`${stat.value} ${stat.label}`}
-                  className="flex flex-col"
-                >
-                  <span
-                    className="text-2xl md:text-3xl font-bold"
-                    style={{ color: '#C8963A' }}
-                  >
-                    {stat.value}
-                  </span>
-                  <span className="text-white/70 text-xs md:text-sm leading-tight mt-0.5">
-                    {stat.label}
-                  </span>
-                </motion.div>
+              {TRUST_ITEMS.map((item) => (
+                <div key={item} className="flex items-center gap-2">
+                  <CheckCircle2 size={16} className="flex-shrink-0" style={{ color: '#16A34A' }} />
+                  <span className="text-sm font-medium text-[#4A5568]">{item}</span>
+                </div>
               ))}
-            </motion.div>
+            </div>
 
-            {/* Botones CTA */}
-            <div className="flex flex-col sm:flex-row gap-3">
+            {/* CTA Buttons */}
+            <div
+              className="flex flex-col gap-3 sm:flex-row"
+              style={{ animation: 'heroFadeUp 0.5s ease-out 0.5s both' }}
+            >
               <Link
                 href="#contacto"
-                aria-label="Solicitar consulta gratuita"
-                className="flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg font-bold text-white text-base transition-all duration-300 hover:scale-105 shadow-lg"
-                style={{ backgroundColor: '#C8963A' }}
+                aria-label="Evalúa tu caso gratis con nuestros expertos"
+                className="flex items-center justify-center gap-2 rounded-xl bg-[#0D2B55] px-8 py-4 text-base font-bold text-white shadow-lg shadow-[#0D2B55]/25 transition-all duration-300 hover:scale-105 hover:bg-[#0D2B55]/90"
               >
-                <Phone size={18} />
-                Consulta Gratuita
+                Evalúa tu caso gratis
+                <ArrowRight size={18} />
               </Link>
 
+              {/*
+                WhatsApp es crítico para conversión con clientes latinos:
+                - Canal de confianza: los usuarios latinos prefieren WhatsApp
+                  sobre formularios fríos. Es donde ya hablan con familia y amigos.
+                - Barrera mínima: un tap abre una conversación directa, sin registro.
+                - Señal de cercanía: una empresa con WhatsApp activo transmite
+                  accesibilidad y trato humano, valores clave en servicios legales.
+              */}
               <Link
-                href="#servicios"
-                aria-label="Ver nuestros servicios de inmigración"
-                className="flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg font-bold text-white text-base border border-white/50 transition-all duration-300 hover:bg-white/10"
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Contáctanos por WhatsApp"
+                className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-8 py-4 text-base font-bold text-white transition-all duration-300 hover:bg-[#20BD5C] hover:scale-105"
               >
-                Ver Servicios
+                <MessageCircle size={18} />
+                Escríbenos por WhatsApp
               </Link>
             </div>
 
-            {/* Indicador de confianza */}
-            <p className="text-white/60 text-sm">
-              🔒 Consulta confidencial · Sin compromiso · En español
-            </p>
-          </motion.div>
-
-          {/* ── Columna derecha: tarjeta flotante ── */}
-          <motion.div
-            variants={fadeInRight}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="relative flex justify-center lg:justify-end"
-          >
-            {/* Badge: Caso Aprobado */}
+            {/* Social proof — avatares apilados + estrellas */}
             <div
-              className="absolute -top-3 -left-4 z-20 hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-sm font-semibold shadow-lg"
-              style={{ backgroundColor: '#16A34A' }}
+              className="flex items-center gap-4"
+              style={{ animation: 'heroFadeUp 0.5s ease-out 0.6s both' }}
             >
-              <CheckCircle size={14} />
-              Caso Aprobado
-            </div>
-
-            {/* Badge: 97% Éxito */}
-            <div
-              className="absolute -bottom-3 -right-4 z-20 hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-sm font-semibold shadow-lg"
-              style={{ backgroundColor: '#C8963A' }}
-            >
-              🏆 {COMPANY_INFO.successRate}% Éxito
-            </div>
-
-            {/* Tarjeta principal */}
-            <div className="w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden bg-white">
-
-              {/* Header de la tarjeta */}
-              <div
-                className="px-6 py-5 text-white"
-                style={{ backgroundColor: '#0D2B55' }}
-              >
-                <div className="flex items-center gap-2 mb-1">
-                  <Shield size={18} style={{ color: '#C8963A' }} />
-                  <span className="font-bold text-lg">Solicita tu Consulta</span>
-                </div>
-                <p className="text-white/70 text-sm">Gratuita y sin compromiso</p>
-              </div>
-
-              {/* Cuerpo de la tarjeta */}
-              <div className="px-6 py-5 flex flex-col gap-3.5">
-                {CARD_ITEMS.map((item) => (
-                  <div key={item} className="flex items-start gap-3">
-                    <CheckCircle
-                      size={18}
-                      className="mt-0.5 flex-shrink-0"
-                      style={{ color: '#C8963A' }}
-                    />
-                    <span className="text-gray-700 text-sm leading-snug">{item}</span>
+              <div className="flex -space-x-2">
+                {AVATARS.map(({ initial, bg }) => (
+                  <div
+                    key={initial}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-white ring-2 ring-white ${bg}`}
+                    aria-hidden="true"
+                  >
+                    {initial}
                   </div>
                 ))}
-
-                {/* Indicador de tiempo de respuesta */}
-                <div
-                  className="flex items-center gap-2 mt-1 px-3 py-2 rounded-lg text-sm"
-                  style={{ backgroundColor: 'rgba(200,150,58,0.1)', color: '#C8963A' }}
-                >
-                  <Clock size={15} />
-                  <span className="font-medium">Respuesta garantizada en 24h</span>
-                </div>
               </div>
+              <div className="flex flex-col">
+                <span className="text-xs font-bold" style={{ color: '#C8963A' }}>★★★★★</span>
+                <span className="text-sm font-medium text-[#4A5568]">
+                  500+ familias ya confiaron en nosotros
+                </span>
+              </div>
+            </div>
+          </div>
 
-              {/* Botón CTA dentro de la tarjeta */}
-              <div className="px-6 pb-5 flex flex-col gap-3">
+          {/* ── Columna derecha: video ───────────────────────────────────── */}
+          {/* order-1: en mobile aparece ARRIBA del contenido */}
+          <div
+            className="relative order-1 lg:order-2"
+            style={{ animation: 'heroFadeScale 0.8s ease-out 0.3s both' }}
+          >
+            {/* Badge "Consultas disponibles hoy" — reemplaza el genérico "Caso Aprobado" */}
+            <div className="absolute -top-4 left-6 z-20 flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-xl">
+              <div className="h-2 w-2 animate-pulse rounded-full bg-[#16A34A]" />
+              <span className="text-sm font-semibold text-[#0F1C2E]">
+                Consultas disponibles hoy
+              </span>
+            </div>
+
+            {/* Contenedor del video */}
+            <div className="relative h-[260px] overflow-hidden rounded-3xl shadow-2xl ring-1 ring-black/5 md:h-[480px] lg:h-[560px]">
+
+              {/*
+                <video> nativo: Next.js no tiene next/video. El archivo en /public
+                se sirve estático. muted es requisito del browser para autoPlay:
+                sin él, Chrome/Safari bloquean la reproducción automática
+                (política anti-intrusión de audio). playsInline evita que iOS
+                fuerce pantalla completa rompiendo el layout.
+              */}
+              <video
+                src="/hero-video.mp4"
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="h-full w-full object-cover"
+              />
+
+              {/* Overlay sutil — oscurece bordes sin tapar el video */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
+
+              {/*
+                Glassmorphism card: bg semi-transparente + backdrop-blur.
+                El efecto "vidrio esmerilado" funciona bien SOLO cuando hay
+                contenido visible detrás (el video aquí). En fondos sólidos
+                queda plano e inútil — por eso no se usa en otras secciones.
+                backdrop-blur-md desenfoca lo que está detrás del div,
+                creando la ilusión de cristal con el video de fondo.
+              */}
+              <div className="absolute bottom-6 left-6 right-6 rounded-2xl border border-white/25 bg-white/15 p-5 backdrop-blur-md">
+                <p className="mb-3 text-sm font-bold text-white">
+                  ¿Listo para comenzar?
+                </p>
                 <Link
                   href="#contacto"
-                  aria-label="Comenzar proceso de consulta"
-                  className="w-full flex items-center justify-center py-3.5 rounded-lg text-white font-bold text-base transition-all duration-300 hover:opacity-90"
+                  aria-label="Hablar con un experto en inmigración"
+                  className="block w-full rounded-xl py-3 text-center text-sm font-bold text-white transition-all duration-300 hover:opacity-90"
                   style={{ backgroundColor: '#C8963A' }}
                 >
-                  Comenzar Ahora →
+                  Hablar con un Experto →
                 </Link>
-
-                {/* Social proof */}
-                <p className="text-center text-gray-500 text-xs">
-                  ⭐⭐⭐⭐⭐ +500 familias nos recomiendan
+                <p className="mt-2 text-center text-xs text-white/80">
+                  ★★★★★ 4.9 · +500 reseñas
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
 
         </div>
       </div>
