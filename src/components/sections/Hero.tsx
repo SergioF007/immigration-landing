@@ -53,7 +53,7 @@ const Hero = () => {
       />
 
       {/* ── Contenido ─────────────────────────────────────────────────────── */}
-      <div className="container-custom relative z-10 pt-28 pb-12 md:pt-32 lg:pt-36 lg:pb-16">
+      <div className="container-custom relative z-10 pt-36 pb-12 md:pt-40 lg:pt-48 lg:pb-16">
         <div className="grid items-center gap-16 lg:grid-cols-[1fr_1.3fr] lg:gap-28">
 
           {/* ── Columna izquierda: copy ──────────────────────────────────── */}
